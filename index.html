@@ -58,9 +58,13 @@ nav .b{white-space:nowrap}
 .portrait-credit{position:absolute;inset:auto 0 0;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:0 0 23px 23px;background:var(--surface);}
 .portrait-credit b{letter-spacing:3px;color:var(--ink);font-size:12px}.portrait-credit span{letter-spacing:2.1px;color:var(--muted);font-size:9px}
 html.portrait-motion #portrait-dock{display:block}
-html.portrait-motion .portrait-shell{position:fixed;inset:auto;left:0;top:0;z-index:8;pointer-events:none;transform-origin:0 0;overflow:hidden;background:radial-gradient(145% 88% at 55% 4%,var(--fig-a),var(--fig-b));}
+html.portrait-motion .portrait-shell{box-shadow:0 12px 30px var(--shadow);position:fixed;inset:auto;left:0;top:0;z-index:8;pointer-events:none;transform-origin:0 0;overflow:hidden;background:radial-gradient(145% 88% at 55% 4%,var(--fig-a),var(--fig-b));}
 #portrait-stage.is-moving{background:transparent;border-color:transparent;box-shadow:none}
 #portrait-stage.is-moving .portrait-credit{visibility:hidden}
+.portrait-credit-clone{position:absolute;left:0;right:0;bottom:0;height:62px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--surface);border-radius:0 0 23px 23px;pointer-events:none;zoom:var(--bs,1)}
+.portrait-credit-clone b{letter-spacing:3px;color:var(--ink);font-size:12px}.portrait-credit-clone span{letter-spacing:2.1px;color:var(--muted);font-size:9px}
+#portrait-stage.is-moving .portrait-credit-clone{display:flex}
+#portrait-stage.is-moving .portrait-shell{box-sizing:border-box;padding-bottom:calc(62px*var(--bs,1))}
 @media(max-width:800px){.hero{grid-template-columns:minmax(0,420px);row-gap:28px;justify-content:start;padding-top:28px}.portrait-stage{aspect-ratio:1.03}.nav-name{gap:8px}nav .b{font-size:clamp(10px,3.3vw,14px);letter-spacing:clamp(1px,.65vw,3px);gap:7px}nav .b svg{width:25px;height:25px;flex:none}.tg{margin-left:6px;padding:7px 10px}#portrait-dock{width:36px;height:36px}}
 @media(min-width:801px) and (max-width:1040px){nav span a{margin-left:14px}.nv .tg{margin-left:12px}.hero h1{font-size:clamp(43px,5.8vw,64px)}}
 @media(max-width:345px){nav {padding-left:4vw;padding-right:4vw}}
@@ -93,13 +97,14 @@ b.addEventListener('click',function(){set(r.getAttribute('data-theme')==='dark'?
 </script>
 <script>
 (()=>{const root=document.documentElement, stage=document.querySelector('#portrait-stage'), shell=document.querySelector('#portrait-shell'), dock=document.querySelector('#portrait-dock'), reduce=matchMedia('(prefers-reduced-motion: reduce)');let queued=false;
+const band=stage.querySelector('.portrait-credit');if(band){const bc=band.cloneNode(true);bc.className='portrait-credit-clone';bc.setAttribute('aria-hidden','true');shell.appendChild(bc);}
 function draw(){queued=false;const motion=!reduce.matches;root.classList.toggle('portrait-motion',motion);if(!motion){stage.classList.remove('is-moving');shell.removeAttribute('style');return}
  const a=stage.getBoundingClientRect(), d=dock.getBoundingClientRect(), y=window.scrollY; const ph=a.height-64, sw=a.width-2;
  const distance=Math.max(176,Math.min(330,ph*.82));const k=Math.max(0,Math.min(1,y/distance));const t=k*k*(3-2*k);
  const mix=(a,b)=>a+(b-a)*t;
  const w=mix(sw,d.width), h=mix(ph,d.height), x=mix(a.left+1,d.left), top=mix(a.top+1,d.top);
  const navBottom=dock.closest('nav').getBoundingClientRect().bottom; const enter=Math.max(0,(k-.90)/.10); const minY=d.top+(navBottom+10-d.top)*(1-enter);const visibleY=Math.max(minY,top);
- stage.classList.toggle('is-moving',k>0.42); shell.style.width=w+'px';shell.style.height=h+'px';shell.style.borderRadius=mix(23,10)+'px '+mix(23,10)+'px '+mix(0,10)+'px '+mix(0,10)+'px'; shell.style.transform=`translate3d(${x}px,${visibleY}px,0) perspective(780px) rotateY(${Math.sin(Math.PI*k)*-7}deg)`;
+ stage.classList.toggle('is-moving',k>0.001); shell.style.setProperty('--bs',Math.max(0.08,h/ph).toFixed(3)); shell.style.width=w+'px';shell.style.height=h+'px';shell.style.borderRadius=mix(23,10)+'px '+mix(23,10)+'px '+mix(0,10)+'px '+mix(0,10)+'px'; shell.style.transform=`translate3d(${x}px,${visibleY}px,0)`;
 }
 function schedule(){if(!queued){queued=true;requestAnimationFrame(draw)}}
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});reduce.addEventListener('change',schedule);draw();})();
